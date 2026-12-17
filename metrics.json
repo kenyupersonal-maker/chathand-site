@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "repository": "kenyupersonal-maker/chathand",
-  "collected_at": "2026-12-17T17:06:53.641Z",
+  "collected_at": "2026-12-17T18:07:09.574Z",
   "traffic": {
-    "views": 3,
+    "views": 4,
     "unique_visitors": 3,
-    "window_start": "2026-12-02T00:00:00Z",
-    "window_end": "2026-12-15T00:00:00Z"
+    "window_start": "2026-12-03T00:00:00Z",
+    "window_end": "2026-12-16T00:00:00Z"
   },
   "public": {
     "stars": 1,
     "forks": 0,
     "dmg_downloads": 65,
-    "other_file_downloads": 999,
+    "other_file_downloads": 1000,
     "dmg_asset_count": 44,
     "release_count": 11
   }
