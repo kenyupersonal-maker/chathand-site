@@ -4223,9 +4223,6 @@ html[lang="en"] .d4-kd {
   </div>
 </section>
 
-<section class="tip2" id="support" style="--tp-n:0">
-  <div class="tp-run"><div class="tp-stage"><div class="wrap"><div class="tp-in"><div class="tp-head"><span class="tip-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span><h2 data-i18n="a.tip.t">觉得好用，欢迎打赏</h2><p data-i18n="a.tip.b">ChatHand 免费，源码公开。如果它帮你省了时间，欢迎请作者喝杯咖啡，支持它继续更新。</p></div><div class="tp-nav" role="tablist" aria-label="打赏方式" aria-orientation="vertical" style="display:none"><i class="tp-hl" aria-hidden="true"></i></div><div class="tp-pages"></div></div></div></div></div>
-</section>
 </main>
 
 <footer class="foot">
@@ -4278,12 +4275,6 @@ var EN_ = (function () {
       var old = document.querySelector('[data-en-slot="' + t.getAttribute('data-en-for') + '"]');
       if (old) old.replaceWith(t.content.cloneNode(true));
     });
-    var root = document.querySelector('.tp-run');
-    if (root) {
-      var T = {"觉得好用，欢迎打赏": "Enjoying ChatHand? Buy me a coffee", "ChatHand 免费，源码公开。如果它帮你省了时间，欢迎请作者喝杯咖啡，支持它继续更新。": "ChatHand is free, and its app source is available for review. If it saves you time, consider buying the author a coffee to support ongoing updates."}, AT = [["aria-label", "打赏方式", "Tip methods"]], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) if (Object.prototype.hasOwnProperty.call(T, n.nodeValue)) n.nodeValue = T[n.nodeValue];
-      AT.forEach(function (x) { root.querySelectorAll('[' + x[0] + ']').forEach(function (el) { if (el.getAttribute(x[0]) === x[1]) el.setAttribute(x[0], x[2]); }); });
-    }
   }
   ts.forEach(function (t) { t.remove(); });
 })();
@@ -9349,282 +9340,6 @@ var EN_ = (function () {
 
 </script>
 <script>
-/* 首页底部「打赏」（Claude 10/22）。一次只露一种付款方式。
-   这一段钉在屏幕上，往下滚一段换一种，左边的白块跟着滑；屏幕太矮放不下时退成点着换。
-   复制地址 / 链接：先用剪贴板，不行就把内容选中。 */
-(async () => {
-  'use strict';
-  const sec = document.querySelector('.tip2');
-  if (!sec) return;
-  const $ = (s, r = sec) => r.querySelector(s);
-  const $$ = (s, r = sec) => [...r.querySelectorAll(s)];
-  /* 收款数据与 App 共用同目录的 tip.json；任何一项不合格时整份不显示。 */
-  const plain = (v, max = 160) => typeof v === 'string' && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v) ? v : null;
-  const words = v => {
-    if (typeof v === 'string') return plain(v);
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
-    const out = {};
-    for (const [k, s] of Object.entries(v)) { if (!/^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(k) || !plain(s, 200)) return null; out[k] = s; }
-    return Object.keys(out).length ? out : null;
-  };
-  const https = v => { try { const u = new URL(v); return typeof v === 'string' && v.length <= 300 && u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; } };
-  const IMAGE = /^data:image\/(?:svg\+xml|png);base64,[A-Za-z0-9+/]+={0,2}$/;
-  const NOTES = ['paypal', 'alipay', 'crypto'];
-  function clean(data) {
-    if (!data || data.version !== 1 || !Array.isArray(data.methods) || !data.methods.length || data.methods.length > 12) return null;
-    const seen = new Set(), list = [];
-    for (const m of data.methods) {
-      if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !/^[a-z0-9-]{1,24}$/.test(m.id) || seen.has(m.id)) return null;
-      seen.add(m.id);
-      const name = words(m.name), qr = m.qr || {};
-      if (!name || !Number.isInteger(qr.n) || qr.n < 21 || qr.n > 57 || typeof qr.hex !== 'string' || qr.hex.length !== Math.ceil(qr.n * qr.n / 4) || !/^[0-9a-f]+$/.test(qr.hex)) return null;
-      if (typeof m.logo !== 'string' || m.logo.length > 65536 || !IMAGE.test(m.logo)) return null;
-      const link = m.link == null ? null : https(m.link), address = m.address == null ? null : plain(m.address, 128);
-      if ((m.link != null && !link) || (m.address != null && !address)) return null;
-      const opt = (v, max) => v == null ? null : plain(v, max);
-      const item = { id: m.id, name, qr: { n: qr.n, hex: qr.hex }, logo: m.logo, link, address,
-        show: opt(m.show, 160), tag: opt(m.tag, 24), network: opt(m.network, 60), min: opt(m.min, 40),
-        group: m.group === 'crypto' ? 'crypto' : null, note: NOTES.includes(m.note) ? m.note : m.note == null ? null : words(m.note),
-        extra: m.extra === 'btcOnly' ? 'btcOnly' : null };
-      if ((m.show != null && !item.show) || (m.tag != null && !item.tag) || (m.network != null && !item.network) || (m.min != null && !item.min) || (m.note != null && !item.note)) return null;
-      list.push(item);
-    }
-    return list;
-  }
-  const pickWords = v => typeof v === 'string' ? v : (v[EN_ ? 'en' : 'zh'] ?? v.en ?? Object.values(v)[0]);
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-  function sprite(id, className = 'i') {
-    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
-    svg.setAttribute('class', className); svg.setAttribute('aria-hidden', 'true'); use.setAttribute('href', '#' + id); svg.append(use);
-    return svg;
-  }
-  function qrImage(m, rounded, withLogo) {
-    const { n, hex } = m.qr, bits = [...hex].map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
-    const hole = n >= 41 ? 11 : 9, lo = (n - hole) / 2, hi = lo + hole;
-    const finder = (r, c) => (r < 7 || r >= n - 7) && (c < 7 || c >= n - 7) && !(r >= n - 7 && c >= n - 7);
-    let dots = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      if (bits[r * n + c] !== '1' || (rounded && finder(r, c)) || (r >= lo && r < hi && c >= lo && c < hi)) continue;
-      dots += rounded ? `M${c + .07} ${r + .5}a.43 .43 0 1 1 .86 0a.43 .43 0 1 1-.86 0z` : `M${c} ${r}h1v1h-1z`;
-    }
-    const eye = (x, y) => `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="3" fill="none" stroke="#000" stroke-width="1"/><circle cx="${x + 3.5}" cy="${y + 3.5}" r="1.5"/>`;
-    const quiet = m.link ? 0 : rounded ? 2.5 : 4;
-    let logo = '';
-    if (withLogo) {
-      const size = hole * (m.note === 'alipay' ? .84 : .72), xy = (n - size) / 2;
-      if (m.note === 'alipay') {
-        logo = `<defs><clipPath id="logo-clip"><circle cx="${n / 2}" cy="${n / 2}" r="${size * .48}"/></clipPath><filter id="logo-color" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".93574 0 0 0 .06426 0 1.8133 0 0 -.8133 0 0 0 0 1 0 0 0 1 0"/></filter></defs><rect x="${xy}" y="${xy}" width="${size}" height="${size}" rx="${size * .16}" fill="#1677ff"/><image href="${m.logo}" x="${xy}" y="${xy}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet" clip-path="url(#logo-clip)" filter="url(#logo-color)"/>`;
-      } else {
-        logo = `<image href="${m.logo}" x="${xy}" y="${xy}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`;
-      }
-    }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-quiet} ${-quiet} ${n + quiet * 2} ${n + quiet * 2}" shape-rendering="geometricPrecision"><rect x="${-quiet}" y="${-quiet}" width="${n + quiet * 2}" height="${n + quiet * 2}" fill="#fff"/><g fill="#000">${rounded ? eye(0, 0) + eye(n - 7, 0) + eye(0, n - 7) : ''}<path d="${dots}"/></g>${logo}</svg>`;
-    return 'data:image/svg+xml;base64,' + btoa(svg);
-  }
-  function noteFor(m, name) {
-    if (m.note === 'alipay') return EN_ ? `Scan with the ${name} app. Any amount is appreciated.` : `打开${name}，扫一扫。金额随意。`;
-    if (m.note === 'crypto' && m.min && m.network) {
-      if (m.extra === 'btcOnly') return EN_ ? `Min. ${m.min} via ${m.network} network. Send ${name} only—inscriptions and NFTs won’t be credited or returned.` : `最少 ${m.min}。转账时网络选 ${m.network}。只收 ${name}，铭文和 NFT 发过来不到账，也不退回。`;
-      const network = m.tag && !m.network.includes(m.tag) ? `${m.network} (${m.tag})` : m.network;
-      return EN_ ? `Min. ${m.min}. Select the ${network} network.` : `最少 ${m.min}。转账时网络选 ${m.network}。`;
-    }
-    if (m.note && m.note !== 'paypal' && m.note !== 'crypto') return pickWords(m.note);
-    if (m.link) return EN_ ? `Any amount is appreciated. Scan the QR code above or click the button to open ${name}.` : `金额随意。手机扫上面的码，或者点按钮打开 ${name}。`;
-    return '';
-  }
-  function populate(list) {
-    const nav = $('.tp-nav'), pages = $('.tp-pages');
-    nav.style.removeProperty('display');
-    sec.style.setProperty('--tp-n', String(list.length));
-    let groupShown = false;
-    list.forEach((m, i) => {
-      const name = pickWords(m.name), label = m.link ? (EN_ ? 'Link' : '链接') : (EN_ ? 'Address' : '地址');
-      if (m.group === 'crypto' && !groupShown) { const group = el('span', 'tp-gl', EN_ ? 'Crypto' : '加密货币'); group.setAttribute('aria-hidden', 'true'); nav.append(group); groupShown = true; }
-      const tab = el('button', 'tp-tab'); tab.type = 'button'; tab.setAttribute('role', 'tab'); tab.id = 'tp-t' + i; tab.dataset.i = String(i); tab.dataset.g = m.group || 'main'; tab.dataset.method = m.id;
-      tab.setAttribute('aria-controls', 'tp-p' + i); tab.setAttribute('aria-selected', String(i === 0)); tab.tabIndex = i === 0 ? 0 : -1;
-      const logoWrap = el('span', m.link ? 'tp-lg t' : 'tp-lg'); logoWrap.setAttribute('aria-hidden', 'true');
-      const logo = el('img'); logo.src = m.logo; logo.alt = ''; logoWrap.append(logo); tab.append(logoWrap, el('span', 'tp-tn', name));
-      if (m.tag) tab.append(el('small', '', m.tag)); nav.append(tab);
-
-      const page = el('div', i === 0 ? 'tp-page on' : 'tp-page'); page.setAttribute('role', 'tabpanel'); page.id = 'tp-p' + i;
-      page.setAttribute('aria-labelledby', 'tp-t' + i); page.dataset.i = String(i); page.dataset.method = m.id; page.hidden = i !== 0;
-      const pc = el('div', 'tp-pc ph-no-capture'), qr = el('div', m.link ? 'tp-qr gen' : 'tp-qr'), img = el('img');
-      img.src = qrImage(m, m.note !== 'alipay', !m.link); img.width = 200; img.height = 200; img.loading = 'lazy'; img.decoding = 'async';
-      img.alt = m.link ? (EN_ ? `${name} tip QR code` : `${name} 打赏二维码`) : m.note === 'alipay' ? (EN_ ? `${name} QR code` : `${name}收款码`) : (EN_ ? `${name} QR code${m.network ? ' (' + m.network.replace(/\s*\(([^)]+)\)/g, ' $1') + ')' : ''}` : `${name} 收款二维码${m.network ? '（' + m.network + '）' : ''}`);
-      qr.append(img);
-      if (m.link) { const mark = el('img', 'tp-qrl'); mark.src = m.logo; mark.alt = ''; mark.style.setProperty('--hole', String((m.qr.n >= 41 ? 11 : 9) / m.qr.n)); qr.append(mark); }
-      pc.append(qr);
-      const title = el('div', 'tp-name'); title.append(el('b', '', name)); if (m.network) title.append(el('span', 'tp-net', m.network)); pc.append(title);
-      if (m.link) { const go = el('a', 'btn primary tp-go', EN_ ? `Tip with ${name}` : `用 ${name} 打赏`); go.href = m.link; go.target = '_blank'; go.rel = 'noopener'; go.append(sprite('i-arrow-ne')); pc.append(go); }
-      const value = m.link || m.address;
-      if (value) {
-        const box = el('div', 'tp-addr'); box.append(el('span', 'tp-al', label));
-        const valueEl = el(m.link ? 'a' : 'code', m.link ? 'tp-code tp-link' : 'tp-code', m.show || value);
-        if (m.link) { valueEl.href = m.link; valueEl.target = '_blank'; valueEl.rel = 'noopener'; }
-        const copy = el('button', 'tp-copy'); copy.type = 'button'; copy.dataset.copy = value; copy.dataset.what = label;
-        copy.append(sprite('i-copy', 'i c0'), sprite('i-check', 'i c1'), el('span', 'tp-cw', EN_ ? 'Copy' : '复制'));
-        box.append(valueEl, copy); pc.append(box);
-      }
-      const note = noteFor(m, name); if (note) pc.append(el('p', 'tp-note', note));
-      page.append(pc); pages.append(page);
-    });
-  }
-  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
-  let methods;
-  try {
-    const response = await fetch('tip.json', { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: stop.signal });
-    if (!response.ok) throw new Error('HTTP');
-    const body = await response.text(); if (body.length > 600000) throw new Error('too large');
-    methods = clean(JSON.parse(body)); if (!methods) throw new Error('bad data');
-  } catch {
-    const nav = $('.tp-nav'), pages = $('.tp-pages'); nav.style.display = 'none';
-    const message = el('p', 'tp-page', '无法加载，请刷新重试'); message.setAttribute('role', 'status'); pages.replaceChildren(message);
-    return;
-  } finally { clearTimeout(timer); }
-  populate(methods);
-  const RM = matchMedia('(prefers-reduced-motion: reduce)');
-  const tabs = $$('.tp-tab'), pages = $$('.tp-page');
-  const nav = $('.tp-nav'), hl = $('.tp-hl'), run = $('.tp-run'), stage = $('.tp-stage');
-  const N = pages.length;
-  const live = document.createElement('span');
-  live.className = 'vh';
-  live.setAttribute('role', 'status');
-  sec.append(live);
-  let cur = -1;
-
-  sec.classList.add('js');
-  pages.forEach(p => { p.hidden = false; });
-
-  function go(i) {
-    i = Math.max(0, Math.min(N - 1, i));
-    if (i === cur) return;
-    const previous = cur;
-    cur = i;
-    if (previous >= 0) document.dispatchEvent(new CustomEvent('ch:tip-method-change', { detail: { method: tabs[i]?.dataset.method } }));
-    pages.forEach((p, k) => {
-      p.classList.toggle('on', k === i);
-      p.classList.toggle('up', k < i);
-      p.inert = k !== i;
-    });
-    tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-    moveHL();
-    // 窄屏上名字横着排：选中的那个滑到看得见的地方
-    const b = tabs[i];
-    if (b && nav.scrollWidth > nav.clientWidth + 2) {
-      const x = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
-      nav.scrollTo({ left: x, behavior: RM.matches ? 'instant' : 'smooth' });
-    }
-  }
-  function moveHL() {
-    const b = tabs[cur];
-    if (!b || !hl || !b.offsetHeight) return;
-    nav.style.setProperty('--y', b.offsetTop + 'px');
-    nav.style.setProperty('--h', b.offsetHeight + 'px');
-  }
-
-  /* ---------- 往下滚一页换一种 ---------- */
-  let pin = null;
-  function runTop() { return run.getBoundingClientRect().top + scrollY; }
-  function layout() {
-    // 量的时候不先拆掉加高的那段：拆了页面会变短，滚动位置可能被挤掉
-    pin = null;
-    const H = stage.offsetHeight, vh = innerHeight;
-    const top = Math.max(88, Math.round((vh - H) / 2 + 24));
-    const on = H + top + 8 <= vh;
-    if (on) {
-      const step = Math.round(Math.min(320, Math.max(200, vh * .3)));
-      sec.style.setProperty('--tp-top', top + 'px');
-      run.style.height = (H + (N - 1) * step) + 'px';
-      pin = { top, step };
-    }
-    sec.classList.toggle('pin', on);
-    if (!on) run.style.removeProperty('height');
-    moveHL();
-    onScroll();
-  }
-  function onScroll() {
-    if (!pin) return;
-    const y = scrollY + pin.top - runTop();
-    go(Math.round(y / pin.step));
-  }
-  function show(i, instant) {
-    if (!pin) { go(i); return; }
-    // 钉住的时候，换页就是滚到那一页对应的位置
-    const y = runTop() - pin.top + i * pin.step + 1;
-    window.scrollTo({ top: y, behavior: instant || RM.matches ? 'instant' : 'smooth' });
-  }
-
-  sec.addEventListener('click', e => {
-    const b = e.target.closest('.tp-tab');
-    if (b) { show(+b.dataset.i); return; }
-    const c = e.target.closest('.tp-copy');
-    if (c) copy(c);
-  });
-  nav.addEventListener('keydown', e => {
-    const k = e.key;
-    let i = cur;
-    if (k === 'ArrowDown' || k === 'ArrowRight') i = cur + 1;
-    else if (k === 'ArrowUp' || k === 'ArrowLeft') i = cur - 1;
-    else if (k === 'Home') i = 0;
-    else if (k === 'End') i = N - 1;
-    else return;
-    e.preventDefault();
-    i = Math.max(0, Math.min(N - 1, i));
-    show(i, true);
-    go(i);
-    tabs[i].focus({ preventScroll: true });
-  });
-
-  /* ---------- 复制地址 / 链接 ---------- */
-  async function write(text) {
-    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 换个办法 */ }
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-    document.body.append(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    ta.remove();
-    return ok;
-  }
-  async function copy(btn) {
-    const ok = await write(btn.dataset.copy);
-    const w = $('.tp-cw', btn), code = $('.tp-code', btn.parentElement), what = btn.dataset.what || (EN_ ? 'Address' : '地址');
-    if (!ok && code) {
-      const r = document.createRange();
-      r.selectNodeContents(code);
-      const s = getSelection();
-      s.removeAllRanges();
-      s.addRange(r);
-    }
-    btn.classList.toggle('ok', ok);
-    if (ok) document.dispatchEvent(new CustomEvent('ch:tip-copied', { detail: { method: btn.closest('.tp-page')?.dataset.method } }));
-    w.textContent = ok ? (EN_ ? 'Copied' : '已复制') : (EN_ ? 'Selected' : '已选中');
-    live.textContent = ok ? what + (EN_ ? ' copied' : '已复制') : what + (EN_ ? ' selected—press ⌘C to copy' : '已选中，请手动复制');
-    clearTimeout(btn._t);
-    btn._t = setTimeout(() => { btn.classList.remove('ok'); w.textContent = (EN_ ? 'Copy' : '复制'); }, 1800);
-  }
-
-  go(0);
-  let raf = 0;
-  const relayout = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
-  addEventListener('resize', relayout);
-  addEventListener('scroll', onScroll, { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
-  new ResizeObserver(relayout).observe(stage);
-  layout();
-  window.__tip = { go, show, layout, get cur() { return cur; }, get pin() { return pin; } };
-})();
-
-</script>
-<script>
 /* 首屏第 4 版「手机遥控 Mac」（Claude 10/22，照 Ken 10/22 15:16：「你最后那个东西给我出一版」）。
    和前几版一样，画面里每样东西都是时间 t 的函数：render(t) 给定 t 就画出那一帧，能暂停、停在任意一帧。
    一轮放三件事，放完接着下一轮，不停：
@@ -10312,7 +10027,7 @@ var EN_ = (function () {
     <p>本政策说明由 Ken Yu 维护的 ChatHand 官网如何处理访问数据，以及您可以如何管理自己的选择。ChatHand App 与其他服务的数据处理请参阅相应说明。</p>
     <p class="ph-policy-date">生效及更新日期：2026 年 10 月 31 日</p>
     <h3>一、我们收集哪些信息</h3>
-    <p><strong>无 Cookie 访问统计。</strong>您尚未选择或选择“拒绝”时，网站仍会通过 PostHog 收集不写入统计 Cookie 的访问信息，包括页面浏览、访问时间、滚动深度、版块到达情况，以及下载入口、语言切换、轮播、常见问题和打赏方式等交互。我们还可能收集访问来源、UTM 活动标识、浏览器、设备类型、操作系统和错误类别。此模式不提供国家或地区信息，也无法可靠识别跨天回访。</p>
+    <p><strong>无 Cookie 访问统计。</strong>您尚未选择或选择“拒绝”时，网站仍会通过 PostHog 收集不写入统计 Cookie 的访问信息，包括页面浏览、访问时间、滚动深度、版块到达情况，以及下载入口、语言切换、轮播和常见问题等交互。我们还可能收集访问来源、UTM 活动标识、浏览器、设备类型、操作系统和错误类别。此模式不提供国家或地区信息，也无法可靠识别跨天回访。</p>
     <p><strong>允许 Cookie 后。</strong>PostHog 可以使用 Cookie 识别回访，统计信息可能包含大致国家或地区。我们还会启用页面交互回放，用来了解访客在官网内如何滚动、点击和浏览。</p>
     <p><strong>回放中的遮挡。</strong>输入框、可编辑区域，以及包含收款地址和二维码的卡片会被遮挡。回放只涉及本网站的页面；我们没有开启控制台日志、网络请求正文或 Canvas 画面的录制。</p>
     <h3>二、Cookie 和第三方分析服务</h3>
@@ -10500,7 +10215,7 @@ var EN_ = (function () {
       if (started) return;
       started = true; tickTime = performance.now();
       send('$pageview', { '$current_url': cleanURL(location.href, true) });
-      for (const [selector, name] of [['#top','hero'],['#features','features'],['#cases','cases'],['#safety','safety'],['#get .ag-main','download'],['#get .ag-self','download'],['#get .faq','faq'],['#support','support']]) {
+      for (const [selector, name] of [['#top','hero'],['#features','features'],['#cases','cases'],['#safety','safety'],['#get .ag-main','download'],['#get .ag-self','download'],['#get .faq','faq']]) {
         const el = document.querySelector(selector); if (el) sectionNames.set(el, name);
       }
       if ('IntersectionObserver' in window) {

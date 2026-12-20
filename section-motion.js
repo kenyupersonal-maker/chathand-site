@@ -42,7 +42,6 @@
     { id: 'download', name: '下载', root: '#get .ag-main', title: '#get .ag-main > .sec-h', body: '#get .ag-main > .ag-plan, #get .ag-main > .prompt, #get .ag-main > .btn' },
     { id: 'manual', name: '手动安装', root: '#get .ag-self', title: '#get .ag-self h3', body: '#get .ag-self p, #get .ag-self > .btn' },
     { id: 'faq', name: '常见问题', root: '#get .faq', title: '#get .faq > .sec-h', body: '#get .faq > .qa' },
-    { id: 'support', name: '支持 / 打赏', root: '#support', title: '#support .tp-head', body: '#support .tp-nav, #support .tp-pages' }
   ];
   $$('#cases .rows > .row').forEach((row, i) => {
     row.dataset.moduleRow = String(i);
