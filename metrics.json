@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "repository": "kenyupersonal-maker/chathand",
-  "collected_at": "2026-12-26T06:12:01.567Z",
+  "collected_at": "2026-12-26T07:12:20.980Z",
   "traffic": {
     "views": 5,
     "unique_visitors": 4,
-    "window_start": "2026-12-11T00:00:00Z",
-    "window_end": "2026-12-24T00:00:00Z"
+    "window_start": "2026-12-12T00:00:00Z",
+    "window_end": "2026-12-25T00:00:00Z"
   },
   "public": {
     "stars": 1,
