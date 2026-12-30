@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "kenyupersonal-maker/chathand",
-  "collected_at": "2026-12-30T15:03:30.042Z",
+  "collected_at": "2026-12-30T16:03:44.352Z",
   "traffic": {
     "views": 6,
     "unique_visitors": 5,
@@ -12,7 +12,7 @@
     "stars": 1,
     "forks": 0,
     "dmg_downloads": 65,
-    "other_file_downloads": 1012,
+    "other_file_downloads": 1013,
     "dmg_asset_count": 44,
     "release_count": 11
   }
