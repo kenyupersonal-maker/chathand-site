@@ -1,18 +1,13 @@
 {
   "schema_version": 1,
   "repository": "kenyupersonal-maker/chathand",
-  "collected_at": "2026-12-30T06:58:52.494Z",
+  "collected_at": "2026-12-30T07:59:09.144Z",
   "traffic": {
     "views": 6,
     "unique_visitors": 5,
-    "window_start": "2026-12-15T00:00:00Z",
-    "window_end": "2026-12-28T00:00:00Z",
+    "window_start": "2026-12-16T00:00:00Z",
+    "window_end": "2026-12-29T00:00:00Z",
     "daily": [
-      {
-        "day": "2026-12-15",
-        "views": 0,
-        "unique_visitors": 0
-      },
       {
         "day": "2026-12-16",
         "views": 1,
@@ -75,6 +70,11 @@
       },
       {
         "day": "2026-12-28",
+        "views": 0,
+        "unique_visitors": 0
+      },
+      {
+        "day": "2026-12-29",
         "views": 0,
         "unique_visitors": 0
       }
